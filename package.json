@@ -1,0 +1,54 @@
+{
+  "name": "nayun-learning-manager",
+  "version": "1.15.20",
+  "description": "Nayuni Learning Manager Windows desktop application",
+  "main": "main.js",
+  "author": "",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "npm test && electron-builder --win nsis",
+    "test": "node smoke-test.js && node storage-test.js"
+  },
+  "dependencies": {
+    "pdfjs-dist": "3.11.174"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "kr.nayun.learningmanager",
+    "productName": "나유니랑 학습관리",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "storage-core.js",
+      "preload.js",
+      "package.json",
+      "initial-data.json",
+      "node_modules/pdfjs-dist/**/*",
+      "!node_modules/.cache/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "extraMetadata": {
+      "main": "main.js"
+    },
+    "asar": true,
+    "artifactName": "나유니랑_학습관리_설치_${version}.${ext}",
+    "executableName": "Nayuni_Learning_Manager"
+  }
+}
