@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "npm test && electron-builder --win nsis",
+    "dist:win": "npm test && electron-builder --win nsis --publish never",
     "test": "node smoke-test.js && node storage-test.js"
   },
   "dependencies": {
