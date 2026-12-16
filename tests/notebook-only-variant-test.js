@@ -1,4 +1,5 @@
 'use strict';
+// 1.17.6: verify assessment creation and direct authoring are absent while workbook extraction remains.
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
