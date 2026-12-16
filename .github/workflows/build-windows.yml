@@ -8,6 +8,7 @@ on:
       - master
       - release/1.17.3-saved-record-edit-delete
       - release/1.17.4-bottom-ui-cleanup
+      - release/1.17.5-notebook-only-variant
 
 permissions:
   contents: read
@@ -25,6 +26,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Apply notebook-only comparison variant
+        run: node tools/build-notebook-only-variant.js
       - name: Run tests and build installer
         run: npm run dist:win
       - name: Upload installer
