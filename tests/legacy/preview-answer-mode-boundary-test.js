@@ -1,0 +1,16 @@
+const fs=require('fs');
+const html=require('../helpers/read-index').readIndex();
+const marker='assessment-single-source-final-v1488';
+const i=html.indexOf(marker);
+if(i<0)throw new Error('v1488 clone wrapper not found');
+const block=html.slice(i,i+5000);
+const boundary="if(mode!=='assessment'||answerMode)return previous(title,subtitle,logo,info,questions,mode,answerMode);";
+if(!block.includes(boundary))throw new Error('Expected legacy delegation boundary for answer mode is not documented in the final clone wrapper');
+if(!block.includes("const liveHost=document.querySelector('#abLivePreview .builder-live-preview-content')"))throw new Error('Live preview clone source not found');
+if(!block.includes('assessment-live-page-v72'))throw new Error('Live page clone selector not found');
+const diagnostic=html.indexOf('assessment-pagination-dom-overflow-diagnostic-v1530');
+if(diagnostic<0)throw new Error('Diagnostic wrapper marker missing');
+const diagBlock=html.slice(diagnostic,diagnostic+5000);
+if(!diagBlock.includes('prior(title,subtitle,logo,info,questions,mode,answerMode)'))throw new Error('Diagnostic wrapper does not delegate to prior wrapper');
+if(!diagBlock.includes("if(mode!=='assessment'||answerMode)return;"))throw new Error('Diagnostic mode guard not found');
+console.log('Answer-mode boundary test passed (static boundary characterization; no GUI runtime proof).');

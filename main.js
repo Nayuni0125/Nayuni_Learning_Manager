@@ -1,8 +1,15 @@
-const { app, BrowserWindow, ipcMain, shell, Menu, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, dialog, protocol } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const storageCore = require('./storage-core');
+const imageStore = require('./image-store');
+
+// 이미지 파일을 화면에서 <img src="nayuni-img://img/..."> 로 바로 보여주기 위한 전용 주소 체계.
+// app.ready 이전에 등록해야 합니다.
+protocol.registerSchemesAsPrivileged([
+  { scheme: imageStore.SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }
+]);
 
 // Large image-heavy learning databases need a larger V8 heap than Electron's default.
 // This sets a ceiling, not an eager allocation; actual use grows as needed.
@@ -13,7 +20,7 @@ app.commandLine.appendSwitch('js-flags', '--max-old-space-size=4096');
 app.setPath('userData', path.join(app.getPath('appData'), 'Nayuni Learning Manager'));
 
 const STORE_KEY = 'wrongNoteData';
-let dataDir, dataFile, compressedFile, backupDir, bookPdfDir;
+let dataDir, dataFile, compressedFile, backupDir, bookPdfDir, imageDir;
 let lastSnapshotDate = '';
 let storageReadBlocked = false;
 
@@ -23,8 +30,10 @@ function ensureStorage() {
   dataFile = path.join(dataDir, 'wrongNoteData.json');
   compressedFile = path.join(dataDir, 'wrongNoteData.json.gz');
   bookPdfDir = path.join(dataDir, 'book-pdfs');
+  imageDir = path.join(dataDir, 'images');
   fs.mkdirSync(backupDir, { recursive: true });
   fs.mkdirSync(bookPdfDir, { recursive: true });
+  fs.mkdirSync(imageDir, { recursive: true });
 
   // 첫 실행에만 동봉된 기본 데이터 구조를 초기 파일로 복사합니다.
   // 기존 사용자 데이터가 있으면 절대 덮어쓰지 않습니다.
@@ -52,8 +61,17 @@ function ensureStorage() {
 function readStoredValue(key) {
   if (key !== STORE_KEY) return null;
   try {
-    const value = storageCore.readStore(compressedFile, dataFile);
+    let value = storageCore.readStore(compressedFile, dataFile);
     storageReadBlocked = false;
+    // 1.16 이하 데이터(이미지가 JSON 안에 통째로 들어 있음)는 첫 실행 때 이미지를 파일로 옮깁니다.
+    // 실패해도 원본 데이터는 그대로 사용하므로 데이터가 사라지지 않습니다.
+    try {
+      const result = imageStore.migrateStoreImages(value, { compressedFile, legacyFile: dataFile, backupDir, imageDir, storageCore });
+      if (result.migrated) console.log(`[이미지 이전] ${result.converted}개 참조, 고유 이미지 ${result.uniqueImages}개 → images 폴더`);
+      value = result.value;
+    } catch (migrationError) {
+      console.error('[이미지 이전 실패 - 기존 방식으로 계속]', migrationError);
+    }
     return value;
   } catch (error) {
     storageReadBlocked = true;
@@ -117,9 +135,40 @@ app.whenReady().then(() => {
     dialog.showErrorBox('초기 데이터 준비 실패', `데이터 파일을 준비하지 못했습니다. 원본 백업은 변경하지 않았습니다.\n${error.message}`);
     app.quit(); return;
   }
+  protocol.handle(imageStore.SCHEME, async (request) => {
+    try {
+      const url = new URL(request.url);
+      const name = decodeURIComponent(url.pathname.replace(/^\//, ''));
+      const file = imageStore.resolveImageFile(imageDir, name);
+      if (!file) return new Response('bad request', { status: 400 });
+      const data = await fs.promises.readFile(file);
+      return new Response(data, { headers: { 'content-type': imageStore.mimeFromName(name), 'cache-control': 'private, max-age=31536000, immutable' } });
+    } catch (_) {
+      return new Response('not found', { status: 404 });
+    }
+  });
+  ipcMain.on('store:snapshot', (event, label) => {
+    try {
+      const safe = String(label || 'manual').replace(/[^a-z0-9-]/gi, '').slice(0, 40) || 'manual';
+      if (!fs.existsSync(compressedFile)) { event.returnValue = { ok: false, error: '저장 파일을 찾지 못했습니다.' }; return; }
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const dest = path.join(backupDir, `wrongNoteData_${safe}_${stamp}.json.gz`);
+      fs.copyFileSync(compressedFile, dest);
+      try { storageCore.validateStore(zlib.gunzipSync(fs.readFileSync(dest)).toString('utf8')); }
+      catch (checkError) { fs.rmSync(dest, { force: true }); throw checkError; }
+      event.returnValue = { ok: true, file: path.basename(dest) };
+    } catch (error) {
+      console.error('store:snapshot 실패', error);
+      event.returnValue = { ok: false, error: String(error && error.message || error) };
+    }
+  });
+  ipcMain.on('image:put', (event, dataUrl) => {
+    try { event.returnValue = imageStore.putDataUrl(imageDir, dataUrl); }
+    catch (error) { console.error('image:put 실패', error); event.returnValue = null; }
+  });
   ipcMain.on('store:get', (event, key) => { event.returnValue = readStoredValue(key); });
   ipcMain.on('store:set', (event, key, value) => { event.returnValue = writeStoredValue(key, value); });
-  ipcMain.handle('backup:save', async (_event, payload) => { try { const result=await dialog.showSaveDialog({title:'백업 파일 저장',defaultPath:'나유니_학습관리_백업.json',filters:[{name:'JSON 백업 파일',extensions:['json']}]}); if(result.canceled||!result.filePath)return {canceled:true}; const parsed=JSON.parse(payload); if(!parsed||!Array.isArray(parsed.students)||!Array.isArray(parsed.books)||!Array.isArray(parsed.wrongs)) throw new Error('백업 데이터 형식이 올바르지 않습니다.'); fs.writeFileSync(result.filePath,payload,'utf8'); return {ok:true}; } catch(error){return {ok:false,error:error.message};} });
+  ipcMain.handle('backup:save', async (_event, payload) => { try { const result=await dialog.showSaveDialog({title:'백업 파일 저장',defaultPath:'나유니_학습관리_백업.json',filters:[{name:'JSON 백업 파일',extensions:['json']}]}); if(result.canceled||!result.filePath)return {canceled:true}; const parsed=JSON.parse(payload); if(!parsed||!Array.isArray(parsed.students)||!Array.isArray(parsed.books)||!Array.isArray(parsed.wrongs)) throw new Error('백업 데이터 형식이 올바르지 않습니다.'); const written=imageStore.writeInlinedBackup(result.filePath,payload,imageDir); return {ok:true,missing:written.missing,inlined:written.inlined}; } catch(error){return {ok:false,error:error.message};} });
   ipcMain.handle('book-pdf:choose', async (_event, bookId) => {
     const result = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'PDF 문서', extensions: ['pdf'] }] });
     if (result.canceled || !result.filePaths?.[0]) return { canceled: true };
@@ -141,6 +190,7 @@ app.whenReady().then(() => {
     { label: '파일', submenu: [
       { label: '데이터 폴더 열기', click: () => shell.openPath(dataDir) },
       { label: '자동 백업 폴더 열기', click: () => shell.openPath(backupDir) },
+      { label: '이미지 폴더 열기', click: () => shell.openPath(imageDir) },
       { type: 'separator' }, { role: 'quit', label: '프로그램 종료' }
     ]},
     { label: '도움말', submenu: [

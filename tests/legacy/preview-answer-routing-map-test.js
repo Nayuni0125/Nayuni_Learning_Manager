@@ -1,0 +1,13 @@
+const fs=require('fs');
+const html=require('../helpers/read-index').readIndex();
+const ids=['assessment-live-as-source-v1485','assessment-explicit-columns-js-v1-14-38','v1-14-81-assessment-actual-preview-rebuild','assessment-single-source-final-v1488','assessment-pagination-dom-overflow-diagnostic-v1530','answer-measured-reflow-v1531'];
+for(const id of ids) if(!html.includes(`<script id="${id}"`)) throw new Error('Missing known wrapper script: '+id);
+const assignments=(html.match(/window\.openBuilderPreview=function/g)||[]).length;
+if(assignments!==7) throw new Error(`Expected seven preview function assignments; found ${assignments}`);
+const v1488=html.match(/<script id="assessment-single-source-final-v1488">[\s\S]*?<\/script>/)?.[0];
+if(!v1488||!v1488.includes('mode!==\'assessment\'||answerMode')) throw new Error('v1488 expected to route answer mode to its previous function');
+const v1530=html.match(/<script id="assessment-pagination-dom-overflow-diagnostic-v1530">[\s\S]*?<\/script>/)?.[0];
+if(!v1530||!v1530.includes("mode!=='assessment'||answerMode")) throw new Error('v1530 expected to skip diagnostic in answer mode');
+const v1485=html.match(/<script id="assessment-live-as-source-v1485">[\s\S]*?<\/script>/)?.[0];
+if(!v1485||!v1485.includes('answerMode')) throw new Error('v1485 answer-mode fallback not detected');
+console.log('Answer routing map audit passed: seven assignments and the observed problem/answer/diagnostic boundaries are verified.');

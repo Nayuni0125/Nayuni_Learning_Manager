@@ -1,17 +1,14 @@
 {
   "name": "nayun-learning-manager",
-  "version": "1.15.20",
+  "version": "1.17.3",
   "description": "Nayuni Learning Manager Windows desktop application",
   "main": "main.js",
   "author": "",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist:win": "npm test && electron-builder --win nsis --publish never",
-    "test": "node smoke-test.js && node storage-test.js"
-  },
-  "dependencies": {
-    "pdfjs-dist": "3.11.174"
+    "test": "node tests/run-all.js",
+    "dist:win": "npm test && electron-builder --win nsis"
   },
   "devDependencies": {
     "electron": "^37.2.6",
@@ -26,12 +23,13 @@
     "files": [
       "index.html",
       "main.js",
-      "storage-core.js",
       "preload.js",
-      "package.json",
+      "storage-core.js",
+      "image-store.js",
       "initial-data.json",
-      "node_modules/pdfjs-dist/**/*",
-      "!node_modules/.cache/**/*"
+      "package.json",
+      "js/**/*",
+      "vendor/**/*"
     ],
     "win": {
       "target": [

@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('fs');
+const html=require('../helpers/read-index').readIndex();
+function assert(ok,msg){if(!ok)throw new Error(msg);}
+const r0=html.indexOf('function renderWrongLivePreview(snapshotOptions={})');
+const r1=html.indexOf('\n  function renderWrongOrder()',r0);
+const o0=html.indexOf('function openNotebookPrint(title,info,qs,showSource,useLiveClone=true,previewOptions={})');
+const o1=html.indexOf('\n\n\n  // Remove any duplicate',o0);
+const saved0=html.indexOf("openNotebookPrint('오답노트',`<span>이름: ${escHtml(n.studentName||'')}</span>");
+assert(r0>=0&&r1>r0,'Snapshot-capable canonical wrong-note renderer is missing');
+assert(o0>r1&&o1>o0,'Wrong-note actual-preview handler is missing');
+const renderer=html.slice(r0,r1), opener=html.slice(o0,o1);
+assert(renderer.includes('Array.isArray(snapshotOptions.questions)'), 'Canonical renderer must accept an explicit saved question snapshot');
+assert(renderer.includes('paginateWrongNotebook(qs)'), 'Live and saved previews must use the same pagination function');
+assert(renderer.includes('questionCard(q,qs.indexOf(q)+1,showSource)'), 'Live and saved previews must use the same question-card renderer');
+assert(opener.includes('renderWrongLivePreview({questions,studentName:stName,date:dateText'), 'Actual preview must render from the exact snapshot before cloning');
+assert(opener.includes('livePages.map(p=>'), 'Actual preview must clone the canonical live pages');
+assert(opener.includes('liveWN.innerHTML=previousLiveHtml;'), 'Opening actual preview must restore the editor live preview');
+assert(saved0>=0,'Saved wrong-note preview handler is missing');
+const saved=html.slice(saved0,saved0+650);
+assert(saved.includes('n.questions||[],true,true,{studentName:n.studentName||\'\',date:n.date||\'\',logo:n.logo||academyLogo}'), 'Saved-note preview must use canonical live renderer with saved snapshot and branding');
+console.log('Wrong-note live/actual/saved preview parity regression checks passed (static source checks; GUI verification still required).');

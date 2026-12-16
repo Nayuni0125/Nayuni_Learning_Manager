@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('fs');
+const s=require('../helpers/read-index').readIndex();
+const block=s.match(/<script id="answer-measured-reflow-v1531">([\s\S]*?)<\/script>/);
+if(!block)throw new Error('answer reflow script missing');
+const code=block[1];
+if(!code.includes('const rawCapacity=colRect.height-verticalInsets'))throw new Error('raw capacity calculation missing');
+if(!code.includes('const capacity=Math.max(1,feedbackCapacity===null?rawCapacity-6:Math.min(rawCapacity-6,feedbackCapacity))'))throw new Error('6px and feedback capacity guard missing');
+if(!code.includes("dataset.nayuniAnswerReflowCapacityGuard='6px'"))throw new Error('capacity guard diagnostic missing');
+console.log('answer reflow capacity guard structure: PASS');

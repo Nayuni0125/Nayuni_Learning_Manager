@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {paginateQuestions,validatePages}=require('../../js/pagination-core');
+const h=x=>x.h;
+let p=paginateQuestions([{h:40},{h:40},{h:30},{h:20}],h,100);
+assert.deepEqual(p.map(x=>[x.left.map(y=>y.index),x.right.map(y=>y.index)]),[[[0,1],[2,3]]]);
+p=paginateQuestions([{h:60},{h:50},{h:40}],h,100);
+assert.deepEqual(p.map(x=>[x.left.map(y=>y.index),x.right.map(y=>y.index)]),[[[0],[1,2]]]);
+p=paginateQuestions([{h:150},{h:20}],h,100);
+assert.equal(p.length,2); assert.equal(p[0].left[0].oversized,true); assert.equal(p[1].left[0].index,1);
+assert.throws(()=>paginateQuestions([],h,0),RangeError);
+assert.throws(()=>paginateQuestions([{h:-1}],h,100),RangeError);
+assert.throws(()=>paginateQuestions([{h:NaN}],h,100),RangeError);
+console.log('pagination-core tests passed');
+
+assert.equal(validatePages(p,100).valid,true);
+assert.equal(validatePages([{left:[{height:80},{height:30}],right:[]}],100).valid,false);
+assert.equal(validatePages([{left:[{height:120,oversized:true}],right:[]}],100).valid,true);
+assert.equal(validatePages([{left:[{height:120,oversized:true},{height:5}],right:[]}],100).valid,false);
+console.log('pagination validation tests passed');

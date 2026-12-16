@@ -1,0 +1,18 @@
+{
+  "version": "1.15.51",
+  "assignmentCount": 7,
+  "positions": [
+    2098649,
+    2104482,
+    2118478,
+    2145352,
+    2155910,
+    2164110,
+    2166701
+  ],
+  "notes": [
+    "This is a static source audit, not runtime proof.",
+    "Wrapper layers may delegate, bypass, or conditionally fall back; assignment count alone does not establish behavior.",
+    "Electron GUI and print/PDF output were not exercised."
+  ]
+}

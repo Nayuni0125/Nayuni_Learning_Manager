@@ -1,0 +1,4 @@
+
+(()=>{const fitLive=()=>{const host=document.querySelector('#abLivePreview .builder-live-preview-content');if(!host)return;const px=192*96/25.4;const scale=Math.min(.78,Math.max(.35,(host.clientWidth-24)/px));host.querySelectorAll('.assessment-live-page-v72').forEach(page=>{page.style.zoom=String(scale);page.style.transformOrigin='top center';});};
+const run=()=>{fitLive();const host=document.querySelector('#abLivePreview .builder-live-preview-content');if(host&&!host.__scaleGuard){host.__scaleGuard=true;new MutationObserver(()=>fitLive()).observe(host,{childList:true,subtree:true});}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();window.addEventListener('resize',fitLive);})();

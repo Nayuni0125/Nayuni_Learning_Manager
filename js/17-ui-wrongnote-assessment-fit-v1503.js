@@ -1,0 +1,5 @@
+
+(()=>{const sel='#wrongNotebookBuilder #wnLivePreview .builder-live-preview-content',page='.wn-live-explicit-page-84',px=192*96/25.4;let ro;
+function fit(){const h=document.querySelector(sel);if(!h)return;const ps=h.querySelectorAll(page);if(!ps.length)return;const scale=Math.min(.78,Math.max(.35,(h.clientWidth-24)/px));ps.forEach(p=>{p.style.zoom=String(scale);p.style.transform='none';p.style.transformOrigin='top center';});}
+function bind(){const h=document.querySelector(sel);if(!h)return;fit();if(!h.__fit153){h.__fit153=true;new MutationObserver(()=>fit()).observe(h,{childList:true,subtree:true});}if(!ro&&window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(h);}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();window.addEventListener('resize',fit);document.addEventListener('click',e=>{if(e.target.closest('#wrongNotebookBuilder'))requestAnimationFrame(bind);});})();
