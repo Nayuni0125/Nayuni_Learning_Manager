@@ -7,6 +7,7 @@ on:
       - main
       - master
       - release/1.17.3-saved-record-edit-delete
+      - release/1.17.4-bottom-ui-cleanup
 
 permissions:
   contents: read
