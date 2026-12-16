@@ -33,7 +33,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: Nayuni-Learning-Manager-1.17.3-Windows-Installer
+          name: Nayuni-Learning-Manager-1.17.5-Notebook-Only-Windows-Installer
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 14
