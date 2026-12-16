@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node tests/run-all.js",
-    "dist:win": "npm test && electron-builder --win nsis"
+    "dist:win": "npm test && electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^37.2.6",
