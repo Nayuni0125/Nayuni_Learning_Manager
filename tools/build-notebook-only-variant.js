@@ -13,11 +13,14 @@ html = replaceOnce(html, '<title>나유니랑 학습관리</title>',
   '<title>나유니랑 학습관리 - 오답노트형 비교버전</title>', '문서 제목');
 html = replaceOnce(html,
   '<header><h1>나유니랑 학습관리</h1><p>학생별 오답과 일일 공부 플래너를 함께 관리하는 학습 도구 · 미리보기 v1.17.3 ·',
-  '<header><h1>나유니랑 학습관리 (오답노트형)</h1><p>평가지 제작·직접 출제 제외 비교 버전 · 1.17.6 ·', '상단 버전 표기');
+  '<header><h1>나유니랑 학습관리 (오답노트형)</h1><p>평가지 제작·직접 출제 제외 비교 버전 · 1.17.7 ·', '상단 버전 표기');
 html = replaceOnce(html, '<button data-tab="wrongNotebookBuilder">학습지 만들기</button>',
   '<button data-tab="wrongNotebookBuilder">오답노트 만들기</button>', '상단 메뉴');
 html = replaceOnce(html, '<button data-tab="assessment">평가지 채점·결과</button>',
   '<button data-tab="assessment">평가 기록</button>', '평가 기록 메뉴');
+html = replaceOnce(html, '<button data-tab="assessment">평가 기록</button>',
+  '<button data-tab="assessment" hidden="" aria-hidden="true" inert="" style="display:none!important">평가 기록</button>',
+  '평가 기록 메뉴 숨김');
 html = replaceOnce(html, '여기에 등록한 로고와 이름이 오답노트와 평가지 상단에 표시됩니다.',
   '여기에 등록한 로고와 이름이 오답노트 상단에 표시됩니다.', '로고 안내');
 html = replaceOnce(html,
@@ -75,6 +78,14 @@ html = replaceOnce(html,
   '<select id="pmSource"><option value="all">전체 출처</option><option value="workbook">문제집에서 추출</option></select>',
   '등록 문제 출처 필터 간소화');
 
+const rawNewlineMarkers = (html.match(/\\\\n/g) || []).length;
+html = html.replace(/\\\\n/g, '\\n');
+if (rawNewlineMarkers > 0) console.log('Removed literal newline markers from index.html:', rawNewlineMarkers);
+html = replaceOnce(html,
+  '<section class="panel" id="assessment">',
+  '<section class="panel" id="assessment" hidden="" aria-hidden="true" inert="" style="display:none!important">',
+  '평가 기록·채점 화면 전체 숨김');
+
 write('index.html', html);
 
 let core = read('js/03-app-core.js');
@@ -85,7 +96,7 @@ core = replaceOnce(core,
 write('js/03-app-core.js', core);
 
 write('js/08-ui-wrongnotebook-kind-switch.js',
-  "/* 1.17.6 비교 버전: 평가지 제작 모드 전환 UI를 제거했습니다.\n" +
+  "/* 1.17.7 비교 버전: 평가지 제작 모드 전환 UI를 제거했습니다.\n" +
   "   기존 평가 기록/채점 기능은 js/03-app-core.js에서 그대로 유지합니다.\n" +
   "   숨겨진 구형 builder DOM은 후방 호환을 위해 유지하되 화면에는 표시하지 않습니다. */\n" +
   "(function(){\n" +
@@ -94,7 +105,7 @@ write('js/08-ui-wrongnotebook-kind-switch.js',
   "})();\n");
 
 const pkg = JSON.parse(read('package.json'));
-pkg.version = '1.17.6';
+pkg.version = '1.17.7';
 pkg.description = 'Nayuni Learning Manager - wrong-note focused comparison edition';
 pkg.build.appId = 'kr.nayun.learningmanager.notebookonly';
 pkg.build.productName = '나유니랑 학습관리 (오답노트형)';
@@ -110,12 +121,12 @@ main = replaceOnce(main,
 write('main.js', main);
 
 let readme = read('README_KR.md');
-const notice = "## 1.17.6 비교 버전 안내\n" +
+const notice = "## 1.17.7 비교 버전 안내\n" +
   "- 표준 1.17.4 버전은 수정하지 않고 별도 프로그램으로 설치할 수 있는 비교 버전입니다.\n" +
   "- 평가지 만들기 화면과 진입 메뉴를 제외했습니다. 학습지 메뉴는 오답노트 만들기로 표시됩니다.\n" +
   "- 평가 기록·채점은 유지했습니다. 기존 버전에서 저장한 평가 자료를 백업으로 가져오면 학생별 채점과 결과 확인을 계속할 수 있습니다.\n" +
   "- 설치 프로그램 이름, 앱 ID, 실행 파일명, 사용자 데이터 폴더를 표준 버전과 분리했습니다. 두 프로그램을 나란히 설치해도 기존 1.17.4 데이터가 덮어써지지 않습니다.\n" +
   "- 비교 버전은 별도 데이터 폴더에서 처음 시작합니다. 같은 학생·교재·기록으로 비교하려면 표준 1.17.4에서 백업 저장을 한 뒤 비교 버전에서 백업 불러오기를 실행하세요.\n\n";
-if (!readme.includes('## 1.17.6 비교 버전 안내')) readme = notice + readme;
+if (!readme.includes('## 1.17.7 비교 버전 안내')) readme = notice + readme;
 write('README_KR.md', readme);
-console.log('1.17.6 notebook-only comparison patch applied.');
+console.log('1.17.7 notebook-only comparison patch applied.');
