@@ -1,4 +1,4 @@
-name: Build Windows Installer
+name: Build Windows Installer - 1.17.7 Assessment-Free
 
 on:
   workflow_dispatch:
