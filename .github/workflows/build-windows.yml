@@ -10,6 +10,7 @@ on:
       - release/1.17.4-bottom-ui-cleanup
       - release/1.17.5-notebook-only-variant
       - release/1.17.6-no-direct-question-entry
+      - release/1.17.7-no-assessment-records
 
 permissions:
   contents: read
@@ -34,7 +35,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: Nayuni-Learning-Manager-1.17.6-No-Direct-Entry-Windows-Installer
+          name: Nayuni-Learning-Manager-1.17.7-No-Assessment-Records-Windows-Installer
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 14
