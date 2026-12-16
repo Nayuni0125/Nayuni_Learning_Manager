@@ -50,7 +50,7 @@ html = replaceOnce(html,
   '<p class="hint">문제집에서 추출하거나 직접 출제한 문제를 문제은행에 등록합니다.</p>',
   '<p class="hint">문제집 PDF에서 필요한 문제 영역을 선택해 문제은행에 등록합니다.</p>',
   '문제 등록 안내');
-const bankModeTabs = /<div class="bank-mode-tabs" id="bankModeTabs">\\s*<button[^>]*data-bank-mode="workbook"[^>]*>문제집에서 추출<\\/button>\\s*<button[^>]*data-bank-mode="custom"[^>]*>직접 출제<\\/button>\\s*<\\/div>/;
+const bankModeTabs = /<div class="bank-mode-tabs" id="bankModeTabs">\s*<button[^>]*data-bank-mode="workbook"[^>]*>문제집에서 추출<\/button>\s*<button[^>]*data-bank-mode="custom"[^>]*>직접 출제<\/button>\s*<\/div>/;
 if (!bankModeTabs.test(html)) throw new Error('직접 출제 방식 선택 탭을 찾지 못했습니다.');
 html = html.replace(bankModeTabs,
   '<div class="bank-mode-tabs" id="bankModeTabs" hidden="" aria-hidden="true" inert="" style="display:none!important"></div>');
