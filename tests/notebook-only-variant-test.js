@@ -28,7 +28,10 @@ assert(html.includes('id="bankModeTabs" hidden="" aria-hidden="true" inert="" st
 assert(html.includes('id="customRegistrationFields" hidden="" aria-hidden="true" inert="" style="display:none!important"'), '직접 출제 입력 폼이 숨겨져 있지 않습니다.');
 assert(html.includes('id="customQuestionPreviewCard" hidden="" aria-hidden="true" inert="" style="display:none!important"'), '직접 출제 미리보기 폼이 숨겨져 있지 않습니다.');
 assert(!html.includes('<option value="custom">직접 출제</option>'), '문제 등록 방식에 직접 출제 옵션이 남아 있습니다.');
-assert(!html.includes('<option value="custom">직접 만든 문제</option>'), '일반 출처 필터에 직접 만든 문제 옵션이 남아 있습니다.');
+const wnSourceOptions = (html.match(/<select id="wnSourceType">([\\s\\S]*?)<\\/select>/) || [])[1] || '';
+const pmSourceOptions = (html.match(/<select id="pmSource">([\\s\\S]*?)<\\/select>/) || [])[1] || '';
+assert(!wnSourceOptions.includes('value="custom"'), '오답노트 출처 필터에 직접 만든 문제 옵션이 남아 있습니다.');
+assert(!pmSourceOptions.includes('value="custom"'), '등록 문제 출처 필터에 직접 만든 문제 옵션이 남아 있습니다.');
 assert(html.includes('id="workbookPdfWorkspace"'), '문제집 PDF 추출 기능은 유지되어야 합니다.');
 assert(html.includes('id="workbookRegistrationFields"'), '문제집에서 추출 등록 기능은 유지되어야 합니다.');
 
