@@ -1,0 +1,24 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+const switcher = fs.readFileSync(path.join(root, 'js', '08-ui-wrongnotebook-kind-switch.js'), 'utf8');
+function assert(ok, message) { if (!ok) throw new Error(message); }
+assert(!html.includes('id="sheetAssessmentMode"'), '평가지 제작 전환 버튼이 화면에 남아 있습니다.');
+assert(!html.includes('id="learningSheetModeTabs"'), '학습지 종류 선택 탭이 화면에 남아 있습니다.');
+assert(html.includes('data-tab="wrongNotebookBuilder">오답노트 만들기</button>'), '오답노트 메뉴가 표시되지 않습니다.');
+assert(!html.includes('data-tab="wrongNotebookBuilder">학습지 만들기</button>'), '기존 학습지 메뉴명이 남아 있습니다.');
+assert(html.includes('id="assessment"'), '기존 평가 기록/채점 화면을 보존해야 합니다.');
+assert(html.includes('id="assessmentList"'), '기존 저장 평가 목록을 보존해야 합니다.');
+assert(html.includes('id="assessmentScoring"'), '기존 학생별 채점 화면을 보존해야 합니다.');
+assert(html.includes('id="assessmentBuilder" hidden="" aria-hidden="true" inert="" style="display:none!important"'), '구형 스크립트 호환용 제작 UI가 숨겨져 있지 않습니다.');
+assert(html.includes('같은 학생·교재·기록으로 비교하려면 표준 버전에서'), '별도 데이터 폴더와 백업 안내가 없습니다.');
+assert(pkg.version === '1.17.5', '비교 버전 번호가 올바르지 않습니다.');
+assert(pkg.build.appId === 'kr.nayun.learningmanager.notebookonly', '표준 버전과 앱 ID가 분리되지 않았습니다.');
+assert(pkg.build.productName.includes('오답노트형'), '비교 버전 제품명이 구분되지 않았습니다.');
+assert(main.includes('Nayuni Learning Manager - Notebook Only'), '사용자 데이터 폴더가 표준 버전과 분리되지 않았습니다.');
+assert(switcher.includes('builder.hidden=true'), '평가지 제작 화면을 숨기는 처리가 없습니다.');
+console.log('Notebook-only comparison edition regression test passed.');
