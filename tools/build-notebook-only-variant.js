@@ -78,8 +78,8 @@ html = replaceOnce(html,
   '<select id="pmSource"><option value="all">전체 출처</option><option value="workbook">문제집에서 추출</option></select>',
   '등록 문제 출처 필터 간소화');
 
-const rawNewlineMarkers = (html.match(/\\\\n/g) || []).length;
-html = html.replace(/\\\\n/g, '\\n');
+const rawNewlineMarkers = (html.match(/\\n/g) || []).length;
+html = html.replace(/\\n/g, '\n');
 if (rawNewlineMarkers > 0) console.log('Removed literal newline markers from index.html:', rawNewlineMarkers);
 html = replaceOnce(html,
   '<section class="panel" id="assessment">',
